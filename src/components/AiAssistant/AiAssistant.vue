@@ -2,9 +2,8 @@
 import { computed, h, nextTick, onMounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useStore } from 'vuex'
-import { message } from 'ant-design-vue'
 import { Actions, BubbleList, Prompts, Sender, Welcome } from 'ant-design-x-vue'
-import { HighlightCode, XMarkdown } from '@ant-design-x-vue/x-markdown'
+import { XMarkdown } from '@ant-design-x-vue/x-markdown'
 import '@ant-design-x-vue/x-markdown/themes/light.css'
 import {
   CopyOutlined,
@@ -16,6 +15,8 @@ import {
   RobotOutlined,
   UpOutlined,
 } from '@ant-design/icons-vue'
+import AiCodeBlock from './AiCodeBlock.vue'
+import { copyText } from './copyText.js'
 import './aiAssistant.css'
 
 const store = useStore()
@@ -69,27 +70,16 @@ function send(text) {
   store.dispatch('ai/send', { text })
 }
 
-async function copy(text) {
-  try {
-    await navigator.clipboard.writeText(text)
-  } catch {
-    // 非 HTTPS 页面没有剪贴板 API，退回到选中文本复制。
-    const area = document.createElement('textarea')
-    area.value = text
-    document.body.appendChild(area)
-    area.select()
-    document.execCommand('copy')
-    area.remove()
-  }
-  message.success('已复制')
-}
-
 function renderMarkdown(item) {
   return h(XMarkdown, {
     class: 'ai-markdown',
     content: item.content,
-    streaming: { hasNextChunk: item.status === 'updating', incompleteMarkdown: 'complete', tail: true },
-    components: { code: HighlightCode },
+    streaming: {
+      hasNextChunk: item.status === 'updating',
+      incompleteMarkdown: 'complete',
+      tail: true,
+    },
+    components: { code: AiCodeBlock },
     escapeRawHtml: true,
     openLinksInNewTab: true,
   })
@@ -118,7 +108,12 @@ function renderAi(item) {
 function renderActions(item) {
   if (!['success', 'abort'].includes(item.status) || !item.content) return null
   const items = [
-    { key: 'copy', label: '复制', icon: h(CopyOutlined), onItemClick: () => copy(item.content) },
+    {
+      key: 'copy',
+      label: '复制',
+      icon: h(CopyOutlined),
+      onItemClick: () => copyText(item.content),
+    },
   ]
   if (item.key === store.getters['ai/lastAiKey'] && !ai.value.busy) {
     items.push({
@@ -183,7 +178,9 @@ const roles = {
           <span class="ai-avatar"><RobotOutlined /></span>
           <div class="ai-header-title">
             <strong>AI 智能助手</strong>
-            <span>{{ ai.status?.model ? 'DeepSeek · ' + ai.status.model : '实验室查询与预约' }}</span>
+            <span>{{
+              ai.status?.model ? 'DeepSeek · ' + ai.status.model : '实验室查询与预约'
+            }}</span>
           </div>
           <a-button
             type="text"
