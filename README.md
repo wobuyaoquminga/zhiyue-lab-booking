@@ -89,3 +89,7 @@ pnpm format:check
 
 
 子路径 `/ma/` 的 Nginx 反向代理示例见 `deploy/nginx-ma.example.conf`。应用镜像仍运行在自身根路径，Nginx 移除请求前缀、替换 HTML base，并给会话 Cookie 限定 /ma/ 路径。宿主机仅在回环地址 127.0.0.1:18082 映射容器 8080。
+
+## 参与贡献
+
+欢迎 Fork 后提交 Pull Request。操作见[提交代码](CONTRIBUTING.md)。
