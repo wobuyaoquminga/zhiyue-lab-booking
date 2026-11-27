@@ -37,8 +37,11 @@ public class CatalogController {
         HttpServletRequest request
     ) {
         Access.user(request);
-        var today = LocalDate.now(clock);
-        var day = date == null ? today : date;
+        return labsOn(date == null ? LocalDate.now(clock) : date, time);
+    }
+
+    /** 列出实验室及当天空闲时段，供页面接口和 AI 助手共用。 */
+    public List<Map<String, Object>> labsOn(LocalDate day, String time) {
         var occupied = bookings.occupied(day, day);
         var now = LocalDateTime.now(clock);
         var labs = catalog.labs();
@@ -60,6 +63,10 @@ public class CatalogController {
     @GetMapping("/labs/{id}")
     public Map<String, Object> detail(@PathVariable long id, HttpServletRequest request) {
         Access.user(request);
+        return labDetail(id);
+    }
+
+    public Map<String, Object> labDetail(long id) {
         var lab = catalog.lab(id);
         if (lab == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "实验室不存在");
         lab.put("equipment", catalog.labEquipment(id));
@@ -92,6 +99,10 @@ public class CatalogController {
         HttpServletRequest request
     ) {
         Access.user(request);
+        return availabilityOf(id, start, days);
+    }
+
+    public Map<LocalDate, List<String>> availabilityOf(long id, LocalDate start, int days) {
         var lab = catalog.lab(id);
         if (lab == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "实验室不存在");
         if (days < 1 || days > 14) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "日期范围无效");
