@@ -90,6 +90,47 @@ pnpm format:check
 
 子路径 `/ma/` 的 Nginx 反向代理示例见 `deploy/nginx-ma.example.conf`。应用镜像仍运行在自身根路径，Nginx 移除请求前缀、替换 HTML base，并给会话 Cookie 限定 /ma/ 路径。宿主机仅在回环地址 127.0.0.1:18082 映射容器 8080。
 
+## AI 智能助手
+
+登录后每个页面右下角都有「AI 智能助手」长条，点击后从底部展开对话面板。学生和教师可以用自然语言查询实验室、空闲时段、设备和自己的预约，确认后由助手直接提交或取消预约；管理员只能查询。收起面板或切换页面时会话和输入框内容保持不变，刷新页面后从浏览器会话存储恢复。
+
+| 部分 | 位置 | 说明 |
+| --- | --- | --- |
+| 悬浮组件 | `src/components/AiAssistant/` | 基于 Ant Design X Vue 的 Bubble.List、Sender、Welcome、Prompts、Actions、XStream 和 XMarkdown，状态放在 Vuex 的 `ai` 模块 |
+| 接口层 | `src/components/AiAssistant/aiProvider.js` | 界面只调用 `streamChat`、`fetchStatus`、`clearSession`，换模型服务时保持事件约定即可 |
+| 后台设置 | `src/views/ai-settings/` | 管理端侧栏「AI 助手设置」 |
+| 后端模块 | `backend/src/main/java/cn/edu/lab/ai/` | Spring AI 2.1 + DeepSeek，SSE 流式输出，工具调用复用现有实验室和预约业务 |
+
+### 设置 DeepSeek API Key
+
+1. 在 https://platform.deepseek.com 创建 API Key。
+2. 管理员登录后进入侧栏「AI 助手设置」，填写 API Key，点击「保存设置」，再点「测试连接」。
+3. 默认模型为 `deepseek-flash`（DeepSeek 当前的 Flash 模型 V4.1-Flash），服务地址为 `https://api.deepseek.com`。模型名、温度、最大 Token 和思考模式都可以在同一页面修改，保存后下一次提问立即使用新配置，无需重启。
+
+API Key 保存在 `ai_settings` 表，页面和接口只返回掩码。未配置 Key 或助手被关闭时，对话面板显示提示，聊天接口返回 `error` 事件。
+
+### 接口
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| POST | `/api/ai/chat` | `{ sessionId, message, regenerate }`，返回 `text/event-stream`：`delta` 回复片段、`tool` 正在执行的查询、`error` 失败原因、`done` 结束 |
+| GET | `/api/ai/status` | 是否启用、是否已配置 Key、当前模型 |
+| DELETE | `/api/ai/sessions/{sessionId}` | 新建会话时清除旧会话记忆 |
+| GET / PUT | `/api/admin/ai/settings` | 管理员读取和保存配置 |
+| POST | `/api/admin/ai/settings/test` | 管理员测试连接 |
+
+多轮会话记忆由 Spring AI Session JDBC 保存在 MySQL 的 `AI_SESSION`、`AI_SESSION_EVENT` 表，按「用户 + 会话」隔离，保留最近 10 轮并在 7 天后过期。预约人数、时段和状态仍由 `BookingService` 校验。
+
+### Docker Compose 部署
+
+在项目根目录运行下面的命令，会从源码构建后端和前端镜像，并启动 MySQL、Spring Boot 和 Nginx。
+
+```bash
+docker compose -f deploy/docker-compose.yml up -d --build
+```
+
+打开 http://localhost:8080。Nginx 托管前端并把 `/api` 转发给后端，AI 聊天接口关闭了代理缓冲以保证流式输出。端口和数据库密码可通过环境变量 `WEB_PORT`、`MYSQL_PASSWORD`、`MYSQL_ROOT_PASSWORD` 修改。
+
 ## 参与贡献
 
 欢迎 Fork 后提交 Pull Request。操作见[提交代码](CONTRIBUTING.md)。

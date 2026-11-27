@@ -23,4 +23,4 @@
 
 ## 小组分工
 
-`src/views/` 依业务分成九个模块：auth、home、labs、bookings、review、lab-management、equipment、notices、stats。对应页面、后端入口和组员分工见 README。路由、Vuex、Axios 和复用组件由各模块共用。
+`src/views/` 依业务分成九个模块：auth、home、labs、bookings、review、lab-management、equipment、notices、stats。对应页面、后端入口和组员分工见 README。路由、Vuex、Axios 和复用组件由各模块共用。全局 AI 智能助手是独立模块：前端在 `src/components/AiAssistant/` 与 `src/views/ai-settings/`，后端在 `cn.edu.lab.ai` 包，工具调用复用现有业务方法。
