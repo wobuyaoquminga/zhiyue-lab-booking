@@ -51,6 +51,7 @@ const router = createRouter({
         { path: 'consumables', component: () => import('./views/consumables/ConsumableAdmin.vue') },
         { path: 'notices', component: NoticeAdmin },
         { path: 'users', component: () => import('./views/users/UserAdmin.vue') },
+        { path: 'ai', component: () => import('./views/ai-settings/AiSettings.vue') },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },

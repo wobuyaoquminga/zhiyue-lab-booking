@@ -13,6 +13,7 @@ import {
   ProjectOutlined,
   ToolOutlined,
   InboxOutlined,
+  RobotOutlined,
 } from '@ant-design/icons-vue'
 import axios from '../api.js'
 
@@ -39,6 +40,7 @@ const adminLinks = [
   { path: '/admin/consumables', label: '耗材库存', icon: InboxOutlined },
   { path: '/admin/notices', label: '公告管理', icon: BellOutlined },
   { path: '/admin/users', label: '用户管理', icon: TeamOutlined },
+  { path: '/admin/ai', label: 'AI 助手设置', icon: RobotOutlined },
 ]
 const active = computed(() => route.meta.menu || route.path)
 

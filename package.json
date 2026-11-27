@@ -11,9 +11,11 @@
     "format:check": "prettier --check src backend/src backend/pom.xml compose.yaml index.html package.json vite.config.js prettier.config.js"
   },
   "dependencies": {
+    "@ant-design-x-vue/x-markdown": "2.10.0",
     "@ant-design/icons-vue": "^7.0.1",
     "@lucide/vue": "^1.78.0",
     "ant-design-vue": "4.2.6",
+    "ant-design-x-vue": "2.10.0",
     "axios": "^1.13.0",
     "chart.js": "4.5.0",
     "dayjs": "^1.11.13",

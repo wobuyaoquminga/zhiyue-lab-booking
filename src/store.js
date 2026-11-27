@@ -1,7 +1,10 @@
 import { createStore } from 'vuex'
 import axios from './api.js'
+import ai, { aiStoragePlugin } from './components/AiAssistant/aiStore.js'
 
 export default createStore({
+  modules: { ai },
+  plugins: [aiStoragePlugin],
   state: { user: null, sessionChecked: false },
   getters: {
     isAdmin: (state) => state.user?.role === 'admin',

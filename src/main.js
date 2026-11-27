@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import {
   Alert,
+  AutoComplete,
   Avatar,
   Button,
   Card,
@@ -41,6 +42,7 @@ import './style.css'
 const app = createApp(App)
 const components = [
   Alert,
+  AutoComplete,
   Avatar,
   Button,
   Card,
