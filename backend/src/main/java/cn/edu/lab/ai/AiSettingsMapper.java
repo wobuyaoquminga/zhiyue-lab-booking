@@ -24,9 +24,7 @@ public interface AiSettingsMapper {
     )
     Settings find();
 
-    @Select(
-        "SELECT DATE_FORMAT(updated_at, '%Y-%m-%dT%H:%i:%s') FROM ai_settings WHERE id = 1"
-    )
+    @Select("SELECT DATE_FORMAT(updated_at, '%Y-%m-%dT%H:%i:%s') FROM ai_settings WHERE id = 1")
     String updatedAt();
 
     @Update(

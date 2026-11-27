@@ -59,8 +59,8 @@ public class AiSettingsController {
         String apiKey = form.clearApiKey()
             ? ""
             : form.apiKey() == null || form.apiKey().isBlank()
-                ? settings.find().apiKey()
-                : form.apiKey().trim();
+              ? settings.find().apiKey()
+              : form.apiKey().trim();
         settings.update(form, apiKey, LocalDateTime.now(clock), userId);
         return get(request);
     }

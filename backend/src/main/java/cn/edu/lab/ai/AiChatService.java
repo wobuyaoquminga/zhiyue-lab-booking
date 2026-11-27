@@ -90,7 +90,9 @@ public class AiChatService {
         String sessionId = sessionId(user, form.sessionId());
         if (form.regenerate()) dropLastTurn(sessionId);
 
-        Sinks.Many<ServerSentEvent<Map<String, Object>>> events = Sinks.many().unicast().onBackpressureBuffer();
+        Sinks.Many<ServerSentEvent<Map<String, Object>>> events = Sinks.many()
+            .unicast()
+            .onBackpressureBuffer();
         Consumer<ServerSentEvent<Map<String, Object>>> emit = item ->
             events.emitNext(item, Sinks.EmitFailureHandler.busyLooping(Duration.ofSeconds(1)));
         Consumer<String> notice = text -> emit.accept(event("tool", "text", text));
@@ -129,7 +131,10 @@ public class AiChatService {
 
     public String testConnection() {
         var current = settings.find();
-        if (current.apiKey().isBlank()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "请先填写 API Key");
+        if (current.apiKey().isBlank()) throw new ResponseStatusException(
+            HttpStatus.BAD_REQUEST,
+            "请先填写 API Key"
+        );
         try {
             var response = chatModel(current).call(
                 new Prompt(
@@ -149,7 +154,10 @@ public class AiChatService {
             currentClient = ChatClient.builder(chatModel(current))
                 .defaultAdvisors(
                     SessionAdvisors.builder(sessions)
-                        .compaction(new TurnCountTrigger(20), WindowCompactionStrategy.builder().lastTurns(10).build())
+                        .compaction(
+                            new TurnCountTrigger(20),
+                            WindowCompactionStrategy.builder().lastTurns(10).build()
+                        )
                         .build()
                 )
                 .build();
@@ -197,11 +205,11 @@ public class AiChatService {
         5. 多条结果用 Markdown 表格展示；与实验室预约无关的问题可以简短回答。
         6. 工具返回失败原因时，把原因告诉用户并给出下一步建议。
         """.formatted(
-                today,
-                today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.CHINA),
-                user.name(),
-                role
-            );
+            today,
+            today.getDayOfWeek().getDisplayName(TextStyle.FULL, Locale.CHINA),
+            user.name(),
+            role
+        );
     }
 
     // 重新生成：删除本会话最后一轮问答，再用同一个问题重新提问。
@@ -226,7 +234,9 @@ public class AiChatService {
     }
 
     private static String textOf(ChatResponse response) {
-        if (response == null || response.getResult() == null || response.getResult().getOutput() == null) return "";
+        if (
+            response == null || response.getResult() == null || response.getResult().getOutput() == null
+        ) return "";
         String text = response.getResult().getOutput().getText();
         return text == null ? "" : text;
     }
@@ -252,8 +262,12 @@ public class AiChatService {
             ) return "无法连接 AI 服务，请检查服务地址或网络";
         }
         String text = String.valueOf(error.getMessage());
-        if (text.contains("401") || text.contains("Authentication")) return "API Key 无效，请联系管理员在后台检查 DeepSeek API Key";
-        if (text.contains("402") || text.contains("Insufficient Balance")) return "DeepSeek 账户余额不足，请联系管理员充值";
+        if (
+            text.contains("401") || text.contains("Authentication")
+        ) return "API Key 无效，请联系管理员在后台检查 DeepSeek API Key";
+        if (
+            text.contains("402") || text.contains("Insufficient Balance")
+        ) return "DeepSeek 账户余额不足，请联系管理员充值";
         if (text.contains("429")) return "请求过于频繁，请稍后再试";
         return "AI 服务暂时不可用，请稍后重试";
     }

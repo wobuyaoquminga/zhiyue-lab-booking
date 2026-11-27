@@ -10,7 +10,15 @@ function newSessionId() {
 }
 
 function emptyState(userId = null) {
-  return { userId, open: false, sessionId: newSessionId(), messages: [], input: '', busy: false, status: null }
+  return {
+    userId,
+    open: false,
+    sessionId: newSessionId(),
+    messages: [],
+    input: '',
+    busy: false,
+    status: null,
+  }
 }
 
 export default {
@@ -27,10 +35,13 @@ export default {
       } catch {
         saved = null
       }
-      const next = saved && saved.userId === userId ? { ...emptyState(userId), ...saved } : emptyState(userId)
+      const next =
+        saved && saved.userId === userId ? { ...emptyState(userId), ...saved } : emptyState(userId)
       // 刷新前没有完成的回复标记为已中断。
       next.messages = next.messages.map((item) =>
-        item.status === 'loading' || item.status === 'updating' ? { ...item, status: 'abort', tool: '' } : item,
+        item.status === 'loading' || item.status === 'updating'
+          ? { ...item, status: 'abort', tool: '' }
+          : item,
       )
       Object.assign(state, next, { busy: false, status: null })
     },
@@ -77,9 +88,18 @@ export default {
     async send({ state, commit }, { text, regenerate = false }) {
       const question = text.trim()
       if (!question || state.busy) return
-      if (!regenerate) commit('addMessage', { key: 'u' + Date.now(), role: 'user', content: question })
+      if (!regenerate)
+        commit('addMessage', { key: 'u' + Date.now(), role: 'user', content: question })
       const key = 'a' + Date.now()
-      commit('addMessage', { key, role: 'ai', content: '', status: 'loading', tool: '', error: '', question })
+      commit('addMessage', {
+        key,
+        role: 'ai',
+        content: '',
+        status: 'loading',
+        tool: '',
+        error: '',
+        question,
+      })
       commit('setBusy', true)
       controller = new AbortController()
       try {
@@ -95,14 +115,21 @@ export default {
             } else if (event === 'tool') {
               commit('updateMessage', { key, patch: { tool: data.text } })
             } else if (event === 'error') {
-              commit('updateMessage', { key, patch: { status: 'error', error: data.message, tool: '' } })
+              commit('updateMessage', {
+                key,
+                patch: { status: 'error', error: data.message, tool: '' },
+              })
             }
           },
         })
         const item = state.messages.find((message) => message.key === key)
         if (item && item.status !== 'error') {
-          commit('updateMessage', { key, patch: { status: item.content ? 'success' : 'error', tool: '' } })
-          if (!item.content && !item.error) commit('updateMessage', { key, patch: { error: 'AI 没有返回内容，请重试' } })
+          commit('updateMessage', {
+            key,
+            patch: { status: item.content ? 'success' : 'error', tool: '' },
+          })
+          if (!item.content && !item.error)
+            commit('updateMessage', { key, patch: { error: 'AI 没有返回内容，请重试' } })
         }
       } catch (error) {
         if (error.name === 'AbortError') {
@@ -110,7 +137,11 @@ export default {
         } else {
           commit('updateMessage', {
             key,
-            patch: { status: 'error', tool: '', error: error.message || '网络异常，请检查网络后重试' },
+            patch: {
+              status: 'error',
+              tool: '',
+              error: error.message || '网络异常，请检查网络后重试',
+            },
           })
         }
       } finally {
@@ -148,9 +179,16 @@ export default {
 export function aiStoragePlugin(store) {
   store.subscribe((mutation, state) => {
     // 流式片段很密集，等回复状态更新时再一起保存。
-    if (!mutation.type.startsWith('ai/') || ['ai/setStatus', 'ai/appendText'].includes(mutation.type)) return
+    if (
+      !mutation.type.startsWith('ai/') ||
+      ['ai/setStatus', 'ai/appendText'].includes(mutation.type)
+    )
+      return
     const { userId, open, sessionId, messages, input } = state.ai
     if (userId === null) return
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ userId, open, sessionId, messages, input }))
+    sessionStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ userId, open, sessionId, messages, input }),
+    )
   })
 }

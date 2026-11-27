@@ -51,7 +51,10 @@ public class AiLabTools {
     )
     public List<Map<String, Object>> searchLabs(
         @ToolParam(required = false, description = "日期，格式 yyyy-MM-dd，不填为今天") String date,
-        @ToolParam(required = false, description = "分类，例如 计算机、化学、物理、生物、工程") String category,
+        @ToolParam(
+            required = false,
+            description = "分类，例如 计算机、化学、物理、生物、工程"
+        ) String category,
         @ToolParam(required = false, description = "名称、编号或位置中的关键字") String keyword,
         ToolContext context
     ) {
@@ -60,12 +63,25 @@ public class AiLabTools {
         var result = new ArrayList<Map<String, Object>>();
         for (var lab : catalog.labsOn(day, null)) {
             String text = lab.get("name") + " " + lab.get("code") + " " + lab.get("location");
-            if (category != null && !category.isBlank() && !String.valueOf(lab.get("category")).contains(category.trim())) {
+            if (
+                category != null &&
+                !category.isBlank() &&
+                !String.valueOf(lab.get("category")).contains(category.trim())
+            ) {
                 continue;
             }
             if (keyword != null && !keyword.isBlank() && !text.contains(keyword.trim())) continue;
             var row = new LinkedHashMap<String, Object>();
-            for (var key : List.of("id", "code", "name", "category", "location", "capacity", "status", "hours")) {
+            for (var key : List.of(
+                "id",
+                "code",
+                "name",
+                "category",
+                "location",
+                "capacity",
+                "status",
+                "hours"
+            )) {
                 row.put(key, lab.get(key));
             }
             row.put("date", day.toString());
@@ -76,7 +92,10 @@ public class AiLabTools {
     }
 
     @Tool(description = "查看一个实验室的详细信息，包括说明、设备和每周开放时段。")
-    public Map<String, Object> labDetail(@ToolParam(description = "实验室 id") long labId, ToolContext context) {
+    public Map<String, Object> labDetail(
+        @ToolParam(description = "实验室 id") long labId,
+        ToolContext context
+    ) {
         notice(context, "正在查看实验室详情");
         var lab = catalog.labDetail(labId);
         lab.remove("photo");
@@ -100,7 +119,17 @@ public class AiLabTools {
         var result = new ArrayList<Map<String, Object>>();
         for (var booking : bookings.personal(user(context).id(), LocalDate.now(clock))) {
             var row = new LinkedHashMap<String, Object>();
-            for (var key : List.of("id", "code", "labName", "location", "date", "slot", "people", "status", "reason")) {
+            for (var key : List.of(
+                "id",
+                "code",
+                "labName",
+                "location",
+                "date",
+                "slot",
+                "people",
+                "status",
+                "reason"
+            )) {
                 row.put(key, booking.get(key));
             }
             result.add(row);
@@ -127,7 +156,12 @@ public class AiLabTools {
             var day = parseDate(date);
             var form = new BookingForm(labId, day, matchSlot(labId, day, slot), people, phone, purpose);
             if (!validator.validate(form).isEmpty()) {
-                return Map.of("success", false, "message", "请检查人数、电话（7-24 位数字）和用途（500 字以内）");
+                return Map.of(
+                    "success",
+                    false,
+                    "message",
+                    "请检查人数、电话（7-24 位数字）和用途（500 字以内）"
+                );
             }
             bookingService.create(form, user.id());
             return Map.of("success", true, "message", "预约已提交，等待管理员审核", "slot", form.slot());
@@ -137,7 +171,10 @@ public class AiLabTools {
     }
 
     @Tool(description = "取消当前登录用户自己的一条预约。只有在用户明确确认要取消哪条预约后才能调用。")
-    public Map<String, Object> cancelBooking(@ToolParam(description = "预约 id") long bookingId, ToolContext context) {
+    public Map<String, Object> cancelBooking(
+        @ToolParam(description = "预约 id") long bookingId,
+        ToolContext context
+    ) {
         var user = user(context);
         notice(context, "正在取消预约");
         try {
@@ -154,7 +191,10 @@ public class AiLabTools {
         try {
             return LocalDate.parse(date.trim());
         } catch (RuntimeException error) {
-            throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "日期格式应为 yyyy-MM-dd");
+            throw new ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST,
+                "日期格式应为 yyyy-MM-dd"
+            );
         }
     }
 

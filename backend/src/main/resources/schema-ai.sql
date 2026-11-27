@@ -12,4 +12,7 @@ CREATE TABLE IF NOT EXISTS ai_settings (
   updated_by BIGINT
 );
 
-INSERT IGNORE INTO ai_settings (id) VALUES (1);
+INSERT IGNORE INTO
+  ai_settings (id)
+VALUES
+  (1);
