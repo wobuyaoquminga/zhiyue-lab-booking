@@ -1,0 +1,48 @@
+# 从源码构建并启动完整系统（MySQL + 后端 + Nginx 前端）。
+# 在项目根目录执行：docker compose -f deploy/docker-compose.yml up -d --build
+name: lab-booking
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-labroot}
+      MYSQL_DATABASE: lab_booking
+      MYSQL_USER: lab
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-labpass}
+      TZ: Asia/Shanghai
+    command: ['--character-set-server=utf8mb4', '--collation-server=utf8mb4_unicode_ci']
+    volumes:
+      - lab_data:/var/lib/mysql
+    healthcheck:
+      test: ['CMD-SHELL', 'mysql -h 127.0.0.1 -ulab -p$$MYSQL_PASSWORD lab_booking -e "SELECT 1"']
+      interval: 5s
+      timeout: 4s
+      retries: 30
+
+  backend:
+    build:
+      context: ..
+      dockerfile: deploy/docker/backend.Dockerfile
+    restart: unless-stopped
+    environment:
+      DB_URL: jdbc:mysql://mysql:3306/lab_booking?connectionTimeZone=Asia/Shanghai
+      DB_USER: lab
+      DB_PASSWORD: ${MYSQL_PASSWORD:-labpass}
+      JAVA_OPTS: -Xms256m -Xmx512m
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: deploy/docker/frontend.Dockerfile
+    restart: unless-stopped
+    ports:
+      - '${WEB_PORT:-8080}:80'
+    depends_on:
+      - backend
+
+volumes:
+  lab_data:
